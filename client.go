@@ -14,7 +14,7 @@ type Client struct {
 }
 
 // function for main entry
-func NewClient(chromaURL string) (*Client, error) {
+func NewClient(chromaURL string, options ...Option) (*Client, error) {
 	baseURL, err := url.Parse(chromaURL)
 
 	if err != nil {
@@ -29,14 +29,22 @@ func NewClient(chromaURL string) (*Client, error) {
 
 	// checking for empty host
 	if baseURL.Host == "" {
-		err := errors.New("invalid Chroma host")
+		err := errors.New("Invalid Chroma host")
 		return nil, err
 	}
 
-	return &Client{
+	// storing client in a variable
+	client := &Client{
 		baseURL:    baseURL,
 		httpClient: http.DefaultClient,
 		tenant:     "default_tenant",
 		database:   "default_database",
-	}, nil
+	}
+
+	// applying the options
+	for _, option := range options {
+		option(client)
+	}
+
+	return client, nil
 }
